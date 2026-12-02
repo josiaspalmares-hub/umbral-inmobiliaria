@@ -56,7 +56,8 @@ export function TorreVuelta({ piso }: { piso: number }) {
     if (!canvas || !ctx) return
     const s = estado.current
     const tactil = matchMedia('(pointer: coarse)').matches
-    const carpeta = !tactil && innerWidth * Math.min(devicePixelRatio, 2) >= 1400 ? 'hd' : 'sd'
+    // 1280 × 720 alcanza para el ancho de la sección; la versión HD ocupaba 490 MB de memoria decodificada
+    const carpeta = 'sd'
     const imgs: (HTMLImageElement | null)[] = Array(CUADROS).fill(null)
     let vivo = true
     // Primero el cuadro de frente, luego los más cercanos a él
@@ -76,14 +77,17 @@ export function TorreVuelta({ piso }: { piso: number }) {
     // Con ahorro de datos o red lenta se espera a que la sección se acerque.
     const red = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
     const redLenta = Boolean(red?.saveData || /2g|3g/.test(red?.effectiveType ?? ''))
-    const empezar = () => { for (let n = 0; n < 6; n++) bajar() }
+    // 3 a la vez y cuando el navegador está libre, para no trabar la portada ni el scroll
+    const empezar = () => { for (let n = 0; n < 3; n++) bajar() }
+    const cuandoLibre = () => ('requestIdleCallback' in window ? requestIdleCallback(empezar, { timeout: 3000 }) : setTimeout(empezar, 1500))
     const cerca = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       cerca.disconnect()
       empezar()
     }, { rootMargin: '900px 0px' })
     if (redLenta) cerca.observe(canvas)
-    else empezar()
+    else if (document.readyState === 'complete') cuandoLibre()
+    else addEventListener('load', cuandoLibre, { once: true })
 
     // Encuadre: en pantallas angostas se recorta en vertical siguiendo al edificio
     const ventana = (caras: [Cara, Cara]) => {
@@ -160,6 +164,7 @@ export function TorreVuelta({ piso }: { piso: number }) {
       vivo = false
       cancelAnimationFrame(cuadro)
       cerca.disconnect()
+      removeEventListener('load', cuandoLibre)
       ro.disconnect()
       canvas.removeEventListener('pointerdown', bajarDedo)
       canvas.removeEventListener('pointermove', mover)

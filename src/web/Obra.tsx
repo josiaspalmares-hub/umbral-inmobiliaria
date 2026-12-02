@@ -107,9 +107,9 @@ export function Obra() {
       io.disconnect()
       const red = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
       const pocos = Boolean(red?.saveData || /2g|3g/.test(red?.effectiveType ?? ''))
-      // Teléfono: cuadros verticales livianos; pantalla grande (1600 px o más con buena red): versión HD
+      // Teléfono: cuadros verticales livianos; HD solo en pantallas de 2400 px o más (cada cuadro HD ocupa 5,8 MB decodificado)
       const vertical = innerHeight > innerWidth
-      const carpeta = vertical ? 'tel' : innerWidth * Math.min(devicePixelRatio, 2) >= 1600 && !pocos ? 'hd' : 'pc'
+      const carpeta = vertical ? 'tel' : innerWidth * Math.min(devicePixelRatio, 2) >= 2400 && !pocos ? 'hd' : 'pc'
       cuadros = cargarCuadros(carpeta, pocos, pedir)
     }, { rootMargin: '1200px 0px' })
     io.observe(el)
