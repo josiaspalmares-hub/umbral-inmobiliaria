@@ -15,11 +15,11 @@ export function Portada({ filtros, cambiar, buscar }: Props) {
         <div className="min-w-0">
           <p className="rotulo">Inmobiliaria · este de Caracas</p>
           <h1 id="portada-titulo" className="mt-4">
-            <span className="fuerte block text-[3.1rem] sm:text-7xl lg:text-[5.6rem]">Mírala crecer.</span>
-            <span className="titular mt-1 block text-[2.6rem] italic text-ladrillo sm:text-6xl lg:text-[4.6rem]">Vívela antes de la entrega.</span>
+            <span className="fuerte block text-[3.1rem] sm:text-7xl lg:text-[5.6rem]">Encuentra tu hogar.</span>
+            <span className="titular mt-1 block text-[2.6rem] italic text-ladrillo sm:text-6xl lg:text-[4.6rem]">En el este de Caracas.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-tinta-2">
-            Apartamentos en Los Palos Grandes, Altamira, La Castellana y El Hatillo, con plano, fotos y precio en $ y Bs. Y la Torre Umbral, que puedes ver construirse piso por piso.
+            Apartamentos en Los Palos Grandes, Altamira, La Castellana y El Hatillo, con plano, fotos y precio en $ y Bs. Y la Torre Umbral, en preventa, que puedes ver construirse piso por piso más abajo.
           </p>
           <div className="mt-8"><Buscador filtros={filtros} cambiar={cambiar} alEnviar={buscar} /></div>
         </div>

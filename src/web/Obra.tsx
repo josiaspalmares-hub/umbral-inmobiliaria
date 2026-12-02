@@ -139,7 +139,12 @@ export function Obra() {
         {/* Degradado para que el texto se lea sobre el video */}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(27_29_31/0.92)_0%,rgb(27_29_31/0.35)_45%,transparent_70%)] md:bg-[linear-gradient(90deg,rgb(27_29_31/0.9)_0%,rgb(27_29_31/0.55)_32%,transparent_60%)]" aria-hidden="true" />
 
-        <div className="contenedor relative flex h-full flex-col justify-end pb-10 md:justify-center md:pb-0">
+        {/* Portada de la sección: se va al empezar a bajar y deja ver las etapas */}
+        <div className={cn('contenedor pointer-events-none absolute inset-0 flex flex-col justify-end pb-24 transition-opacity duration-500 md:justify-center md:pb-0', t > 0.04 && 'opacity-0')} aria-hidden="true">
+          <p className="dato text-concreto">Torre Umbral · Los Palos Grandes</p>
+          <p className="mt-3"><span className="fuerte block text-[3.4rem] leading-none sm:text-7xl lg:text-[6.4rem]">Mírala crecer.</span><span className="titular mt-1 block text-[2.4rem] italic text-atardecer sm:text-5xl lg:text-6xl">Vívela antes de la entrega.</span></p>
+        </div>
+        <div className={cn('contenedor relative flex h-full flex-col justify-end pb-10 transition-opacity duration-500 md:justify-center md:pb-0', t <= 0.04 && 'opacity-0')}>
           <h2 id="obra-titulo" className="dato text-concreto">Mírala crecer · Torre Umbral</h2>
           <p className="dato mt-4 text-base text-atardecer" aria-hidden="true">{String(i + 1).padStart(2, '0')} / 06</p>
           <p className="titular mt-1 text-5xl italic md:text-7xl" aria-live="polite">{ETAPAS[i].nombre}</p>

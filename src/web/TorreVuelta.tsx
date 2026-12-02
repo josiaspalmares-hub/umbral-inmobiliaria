@@ -1,5 +1,5 @@
 import { PISOS } from '@/lib/torre'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 // Torre que gira (toma de dron de costado a costado) con una columna de pisos al costado
 const CUADROS = 59 // cada cuadro equivale a 2 cuadros del video unido (118)
@@ -49,7 +49,6 @@ export function TorreVuelta({ piso }: { piso: number }) {
   const marca = useRef<HTMLDivElement>(null)
   const estado = useRef({ piso, i: FRENTE, arrastre: null as null | { x: number; desde: number }, pedir: () => {} })
   estado.current.piso = piso
-  const [listos, setListos] = useState(0)
 
   useEffect(() => {
     const canvas = lienzo.current
@@ -68,18 +67,23 @@ export function TorreVuelta({ piso }: { piso: number }) {
       if (k === undefined || !vivo) return
       const img = new Image()
       // Decodificada en segundo plano antes de mostrarla, para que arrastrar no se trabe
-      const lista = () => { imgs[k] = img; if (vivo) { setListos((n) => n + 1); pedir() } bajar() }
+      const lista = () => { imgs[k] = img; if (vivo) pedir(); bajar() }
       img.onload = () => img.decode().then(lista, (error: Error) => { console.warn(`No se pudo preparar el cuadro ${k}:`, error.message); lista() })
       img.onerror = () => { console.warn(`No cargó el cuadro ${k} de la vuelta`); bajar() }
       img.src = ruta(carpeta, k)
     }
-    // Empieza a bajar los cuadros cuando la sección se acerca a la pantalla
+    // Los cuadros se bajan desde que abre la página, para que al llegar ya estén listos.
+    // Con ahorro de datos o red lenta se espera a que la sección se acerque.
+    const red = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    const redLenta = Boolean(red?.saveData || /2g|3g/.test(red?.effectiveType ?? ''))
+    const empezar = () => { for (let n = 0; n < 6; n++) bajar() }
     const cerca = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       cerca.disconnect()
-      for (let n = 0; n < 4; n++) bajar()
+      empezar()
     }, { rootMargin: '900px 0px' })
-    cerca.observe(canvas)
+    if (redLenta) cerca.observe(canvas)
+    else empezar()
 
     // Encuadre: en pantallas angostas se recorta en vertical siguiendo al edificio
     const ventana = (caras: [Cara, Cara]) => {
@@ -188,9 +192,6 @@ export function TorreVuelta({ piso }: { piso: number }) {
         ))}
       </div>
       <p className="dato pointer-events-none absolute top-3 left-3 rounded-[4px] bg-tinta/80 px-2 py-1 text-papel" aria-hidden="true">↔ Arrastra para girar</p>
-      {listos < CUADROS && (
-        <p className="dato pointer-events-none absolute bottom-3 left-3 rounded-[4px] bg-tinta/80 px-2 py-1 text-papel">Cargando la vuelta… {Math.round((listos / CUADROS) * 100)} %</p>
-      )}
     </div>
   )
 }
